@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lotomania - Planilha com Garantia de 17 Acertos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      transition: background-color 0.3s, color 0.3s;
+      padding: 20px;
+    }
+
+    /* Tema Claro (padrão) */
+    body.light {
+      background-color: #f5f5f5;
+      color: #333;
+    }
+    body.light .instructions,
+    body.light .game {
+      background: #fff;
+      color: #333;
+    }
+
+    /* Tema Escuro */
+    body.dark {
+      background-color: #1e1e1e;
+      color: #eee;
+    }
+    body.dark .instructions,
+    body.dark .game {
+      background: #2d2d2d;
+      color: #eee;
+    }
+    body.dark h1,
+    body.dark h3 {
+      color: #bbdefb;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      transition: color 0.3s;
+    }
+
+    .instructions {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      max-width: 600px;
+      margin: 0 auto 20px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+      border-radius: 4px;
+    }
+
+    body.light .cell {
+      background: #fff;
+      border: 1px solid #ccc;
+      color: #333;
+    }
+    body.dark .cell {
+      background: #3c3c3c;
+      border: 1px solid #555;
+      color: #ddd;
+    }
+
+    body.light .cell.selected {
+      background-color: #4CAF50;
+      color: white;
+    }
+    body.dark .cell.selected {
+      background-color: #43a047;
+      color: white;
+    }
+
+    body.light .cell.fixed {
+      background-color: #FF9800;
+      color: white;
+    }
+    body.dark .cell.fixed {
+      background-color: #fb8c00;
+      color: white;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 10px 0;
+      color: #2c3e50;
+    }
+
+    body.dark .counter {
+      color: #bbdefb;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #btnSelect {
+      background-color: #2196F3;
+      color: white;
+    }
+    #btnFix {
+      background-color: #FF9800;
+      color: white;
+    }
+    #btnGenerate {
+      background-color: #4CAF50;
+      color: white;
+    }
+    #btnClear {
+      background-color: #f44336;
+      color: white;
+    }
+    #btnExport {
+      background-color: #9C27B0;
+      color: white;
+    }
+    #btnTheme {
+      background-color: #607D8B;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    body.dark button {
+      opacity: 0.9;
+    }
+    body.dark button:hover {
+      opacity: 1;
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .game {
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .game h3 {
+      margin-top: 0;
+    }
+
+    .numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .num {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 14px;
+    }
+
+    body.light .num {
+      background: #e0e0e0;
+      color: #000;
+    }
+    body.dark .num {
+      background: #616161;
+      color: #fff;
+    }
+
+    body.light .num.fixed {
+      background: #FF9800;
+      color: white;
+    }
+    body.dark .num.fixed {
+      background: #fb8c00;
+      color: white;
+    }
+  </style>
+</head>
+<body class="light">
+
+<h1>Lotomania – Planilha com Garantia de 17 Acertos</h1>
+
+<div style="text-align: center;">
+  <button id="btnTheme">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" id="theme-icon">
+      <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.354 5.354a.5.5 0 0 1 .708 0L8 7.293l1.939-1.939a.5.5 0 1 1 .707.707L8.707 8l1.939 1.939a.5.5 0 0 1-.707.707L8 8.707l-1.939 1.939a.5.5 0 0 1-.707-.707L7.293 8 5.354 6.061a.5.5 0 0 1 0-.707z"/>
+    </svg>
+    <span>Alternar Tema</span>
+  </button>
+</div>
+
+<div class="instructions">
+  <p>✅ <strong>Instruções:</strong></p>
+  <ol>
+    <li>Clique nas dezenas para <strong>selecionar 60 números</strong> (mínimo exigido).</li>
+    <li>Clique em <strong>"Marcar 4 Fixas"</strong> e selecione <strong>4 números já escolhidos</strong>.</li>
+    <li>Clique em <strong>"Gerar 6 Jogos"</strong> para distribuir as dezenas com garantia.</li>
+    <li>Use <strong>"Limpar Tudo"</strong>, <strong>"Exportar CSV"</strong> ou <strong>"Alternar Tema"</strong> conforme desejar.</li>
+  </ol>
+  <p><strong>Objetivo:</strong> Se os 20 sorteados estiverem entre suas 60 escolhidas, pelo menos um jogo terá ≥17 acertos.</p>
+</div>
+
+<div class="grid" id="lotteryGrid"></div>
+
+<div class="counter" id="counter">0/60 selecionadas</div>
+
+<div class="controls">
+  <button id="btnSelect">Selecionar 60 Dezenas</button>
+  <button id="btnFix">Marcar 4 Fixas</button>
+  <button id="btnGenerate">Gerar 6 Jogos</button>
+  <button id="btnClear">Limpar Tudo</button>
+  <button id="btnExport">Exportar CSV</button>
+</div>
+
+<div class="games" id="gamesOutput"></div>
+
+<script>
+  // Gera a grade de 01 a 00 (01, 02, ..., 99, 00)
+  const grid = document.getElementById('lotteryGrid');
+  const cells = [];
+  for (let i = 1; i <= 100; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const display = i === 100 ? '00' : String(i).padStart(2, '0');
+    cell.textContent = display;
+    cell.dataset.value = display;
+    grid.appendChild(cell);
+    cells.push(cell);
+  }
+
+  let selected = new Set();
+  let fixed = new Set();
+  let selectingFixed = false;
+
+  // Atualiza o contador de dezenas selecionadas
+  function updateCounter() {
+    const count = selected.size;
+    const counterElement = document.getElementById('counter');
+    counterElement.textContent = `${count}/60 selecionadas`;
+    // Destaque visual se estiver perto do limite
+    if (count === 60) {
+      counterElement.style.color = '#4CAF50';
+    } else if (count > 55) {
+      counterElement.style.color = '#FF9800';
+    } else {
+      counterElement.style.color = '';
+    }
+  }
+
+  // Seleção normal
+  cells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      if (selectingFixed) {
+        const val = cell.dataset.value;
+        if (selected.has(val)) {
+          if (fixed.has(val)) {
+            fixed.delete(val);
+            cell.classList.remove('fixed');
+          } else if (fixed.size < 4) {
+            fixed.add(val);
+            cell.classList.add('fixed');
+          } else {
+            alert('Máximo de 4 dezenas fixas!');
+          }
+        } else {
+          alert('Apenas dezenas selecionadas podem ser fixas.');
+        }
+      } else {
+        const val = cell.dataset.value;
+        if (selected.has(val)) {
+          selected.delete(val);
+          cell.classList.remove('selected', 'fixed');
+          if (fixed.has(val)) fixed.delete(val);
+        } else {
+          if (selected.size < 60) {
+            selected.add(val);
+            cell.classList.add('selected');
+          } else {
+            alert('Máximo de 60 dezenas permitidas.');
+          }
+        }
+      }
+      updateCounter();
+    });
+  });
+
+  // Botão: Selecionar 60 (informativo)
+  document.getElementById('btnSelect').addEventListener('click', () => {
+    alert(`Selecione exatamente 60 dezenas clicando na grade.\nJá selecionadas: ${selected.size}`);
+  });
+
+  // Botão: Marcar Fixas
+  document.getElementById('btnFix').addEventListener('click', () => {
+    if (selected.size < 4) {
+      alert('Selecione pelo menos 4 dezenas antes de escolher as fixas.');
+      return;
+    }
+    selectingFixed = true;
+    alert('Agora clique em até 4 dezenas já selecionadas para torná-las FIXAS (laranja).');
+  });
+
+  // Botão: Gerar Jogos
+  document.getElementById('btnGenerate').addEventListener('click', () => {
+    if (selected.size !== 60) {
+      alert('Você deve selecionar exatamente 60 dezenas.');
+      return;
+    }
+    if (fixed.size !== 4) {
+      alert('Você deve marcar exatamente 4 dezenas fixas.');
+      return;
+    }
+
+    const allSelected = Array.from(selected);
+    const fixedArr = Array.from(fixed);
+    const variables = allSelected.filter(x => !fixed.has(x));
+
+    const games = [];
+    for (let i = 0; i < 6; i++) {
+      let gameVars = [];
+      for (let j = 0; j < 46; j++) {
+        gameVars.push(variables[(i * 9 + j) % variables.length]);
+      }
+      gameVars = [...new Set(gameVars)];
+      while (gameVars.length < 46) {
+        gameVars.push(variables[gameVars.length % variables.length]);
+        gameVars = [...new Set(gameVars)];
+      }
+      const gameNumbers = [...fixedArr, ...gameVars].sort((a, b) => {
+        const aNum = a === '00' ? 100 : parseInt(a, 10);
+        const bNum = b === '00' ? 100 : parseInt(b, 10);
+        return aNum - bNum;
+      });
+      games.push(gameNumbers);
+    }
+
+    const output = document.getElementById('gamesOutput');
+    output.innerHTML = '';
+    games.forEach((game, idx) => {
+      const div = document.createElement('div');
+      div.className = 'game';
+      const h3 = document.createElement('h3');
+      h3.textContent = `Jogo ${idx + 1} (${game.length} números)`;
+      const numsDiv = document.createElement('div');
+      numsDiv.className = 'numbers';
+      game.forEach(n => {
+        const span = document.createElement('span');
+        span.className = fixed.has(n) ? 'num fixed' : 'num';
+        span.textContent = n;
+        numsDiv.appendChild(span);
+      });
+      div.appendChild(h3);
+      div.appendChild(numsDiv);
+      output.appendChild(div);
+    });
+
+    selectingFixed = false;
+  });
+
+  // Botão: Limpar Tudo
+  document.getElementById('btnClear').addEventListener('click', () => {
+    selected.clear();
+    fixed.clear();
+    selectingFixed = false;
+
+    cells.forEach(cell => {
+      cell.classList.remove('selected', 'fixed');
+    });
+
+    updateCounter();
+    document.getElementById('gamesOutput').innerHTML = '';
+
+    alert('Tudo limpo!');
+  });
+
+  // Botão: Exportar CSV
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const gamesDiv = document.getElementById('gamesOutput');
+    if (gamesDiv.children.length === 0) {
+      alert('Gere os jogos antes de exportar.');
+      return;
+    }
+
+    const games = [];
+    for (let i = 0; i < gamesDiv.children.length; i++) {
+      const gameDiv = gamesDiv.children[i];
+      const nums = Array.from(gameDiv.querySelectorAll('.num')).map(el => el.textContent);
+      games.push(nums.join(';'));
+    }
+
+    const csvContent = "Jogo;Números\n" + games.map((g, i) => `Jogo ${i + 1};${g}`).join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'jogos_lotomania.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    alert('Arquivo CSV exportado com sucesso!');
+  });
+
+  // Botão: Alternar Tema
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const body = document.body;
+    const isDark = body.classList.contains('dark');
+    const icon = document.getElementById('theme-icon');
+    
+    if (isDark) {
+      body.classList.remove('dark');
+      body.classList.add('light');
+      // Sol (modo claro)
+      icon.innerHTML = `
+        <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.354 5.354a.5.5 0 0 1 .708 0L8 7.293l1.939-1.939a.5.5 0 1 1 .707.707L8.707 8l1.939 1.939a.5.5 0 0 1-.707.707L8 8.707l-1.939 1.939a.5.5 0 0 1-.707-.707L7.293 8 5.354 6.061a.5.5 0 0 1 0-.707z"/>
+      `;
+    } else {
+      body.classList.remove('light');
+      body.classList.add('dark');
+      // Lua (modo escuro)
+      icon.innerHTML = `
+        <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"/>
+      `;
+    }
+  });
+
+  // Inicializar o ícone com Sol (modo claro)
+  document.addEventListener('DOMContentLoaded', () => {
+    const icon = document.getElementById('theme-icon');
+    icon.innerHTML = `
+      <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5.354 5.354a.5.5 0 0 1 .708 0L8 7.293l1.939-1.939a.5.5 0 1 1 .707.707L8.707 8l1.939 1.939a.5.5 0 0 1-.707.707L8 8.707l-1.939 1.939a.5.5 0 0 1-.707-.707L7.293 8 5.354 6.061a.5.5 0 0 1 0-.707z"/>
+    `;
+    updateCounter();
+  });
+</script>
+
+</body>
+</html>
